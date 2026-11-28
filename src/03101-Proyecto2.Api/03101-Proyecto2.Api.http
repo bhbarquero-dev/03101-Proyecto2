@@ -130,5 +130,9 @@ Content-Type: application/json
 DELETE {{ApiHost}}/api/tareas/{{IdTarea}}
 Authorization: Bearer {{Token}}
 
+### Indicadores del dashboard (CA-06.1). Con un token de Usuario no incluye cargaPorUsuario.
+GET {{ApiHost}}/api/indicadores
+Authorization: Bearer {{Token}}
+
 ### Sin token (401, CA-07.4)
 GET {{ApiHost}}/api/proyectos

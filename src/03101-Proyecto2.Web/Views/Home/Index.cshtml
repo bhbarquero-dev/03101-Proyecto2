@@ -1,14 +1,122 @@
-﻿@{
+﻿@model IndicadoresResponse
+@{
     ViewData["Title"] = "Dashboard";
+    var totalTareas = Model.TareasPorEstado.Sum(e => e.Cantidad);
+    var maxEstado = Math.Max(1, Model.TareasPorEstado.Select(e => e.Cantidad).DefaultIfEmpty().Max());
+    var maxCarga = Math.Max(1, Model.CargaPorUsuario?.Select(c => c.TareasAbiertas).DefaultIfEmpty().Max() ?? 0);
+    var esAdministrador = User.IsInRole(Roles.Administrador);
+    var alcance = esAdministrador ? "todos los proyectos" : "los proyectos en los que participa";
+
+    static int Porcentaje(int parte, int total) => total == 0 ? 0 : (int)Math.Round(100.0 * parte / total);
 }
 
-<div class="app-encabezado">
-    <h1 class="h3 mb-1">Dashboard</h1>
-    <p>Bienvenido, @User.Identity?.Name.</p>
+<div class="app-encabezado d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+        <h1 class="h3 mb-1">Dashboard</h1>
+        <p>Bienvenido, @User.Identity?.Name. Indicadores de @alcance, calculados al @DateTime.Now.ToString("dd/MM/yyyy HH:mm").</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-primary btn-sm">Actualizar</a>
 </div>
 
-<div class="app-card p-4">
-    <p class="mb-0 text-body-secondary">
-        Aquí se mostrarán los indicadores: proyectos activos, tareas por estado y tareas asignadas a usted.
-    </p>
+@* Indicadores principales (CA-06.1) *@
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="app-card app-indicador h-100">
+            <span class="app-indicador-titulo">Proyectos activos</span>
+            <span class="app-indicador-valor">@Model.ProyectosActivos</span>
+            <a asp-controller="Proyectos" asp-action="Index" class="app-indicador-detalle">Ver proyectos</a>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="app-card app-indicador h-100">
+            <span class="app-indicador-titulo">Tareas en total</span>
+            <span class="app-indicador-valor">@totalTareas</span>
+            <span class="app-indicador-detalle">En @alcance</span>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="app-card app-indicador h-100">
+            <span class="app-indicador-titulo">Mis tareas abiertas</span>
+            <span class="app-indicador-valor">@Model.MisTareasAbiertas</span>
+            <span class="app-indicador-detalle">De @Model.MisTareas @(Model.MisTareas == 1 ? "asignada" : "asignadas") a usted</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="app-card p-4 h-100" aria-labelledby="tituloEstados">
+            <h2 class="h6 app-titulo-seccion" id="tituloEstados">Tareas por estado</h2>
+            @if (totalTareas == 0)
+            {
+                <p class="text-body-secondary mb-0">Todavía no hay tareas.</p>
+            }
+            else
+            {
+                <dl class="app-barras mb-0">
+                    @foreach (var estado in Model.TareasPorEstado)
+                    {
+                        var ancho = 100.0 * estado.Cantidad / maxEstado;
+                        <div class="app-barra-fila" title="@estado.Estado: @estado.Cantidad de @totalTareas (@Porcentaje(estado.Cantidad, totalTareas) %)">
+                            <dt>@estado.Estado</dt>
+                            <dd>
+                                <span class="app-barra" style="width: @ancho.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                                <span class="app-barra-valor">@estado.Cantidad</span>
+                            </dd>
+                        </div>
+                    }
+                </dl>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-7">
+        <section class="app-card p-4 h-100" aria-labelledby="tituloAvance">
+            <h2 class="h6 app-titulo-seccion" id="tituloAvance">Avance de los proyectos activos</h2>
+            @if (Model.AvancePorProyecto.Count == 0)
+            {
+                <p class="text-body-secondary mb-0">No hay proyectos activos.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0 app-lista-avance">
+                    @foreach (var proyecto in Model.AvancePorProyecto)
+                    {
+                        <li>
+                            <div class="d-flex justify-content-between align-items-baseline gap-3 mb-1">
+                                <a asp-controller="Proyectos" asp-action="Detalle" asp-route-id="@proyecto.IdProyecto" class="app-tabla-enlace">@proyecto.Proyecto</a>
+                                <span class="small text-body-secondary text-nowrap">
+                                    @Porcentaje(proyecto.TareasCompletadas, proyecto.TotalTareas) % · fin @proyecto.FechaFinEstimada.ToString("dd/MM/yyyy")
+                                </span>
+                            </div>
+                            <partial name="_Avance" model="(proyecto.TareasCompletadas, proyecto.TotalTareas)" />
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+
+    @if (Model.CargaPorUsuario is { } carga)
+    {
+        <div class="col-12">
+            <section class="app-card p-4" aria-labelledby="tituloCarga">
+                <h2 class="h6 app-titulo-seccion mb-1" id="tituloCarga">Carga de trabajo por usuario</h2>
+                <p class="small text-body-secondary mb-3">Tareas pendientes o en progreso asignadas a cada usuario activo.</p>
+                <dl class="app-barras mb-0">
+                    @foreach (var usuario in carga)
+                    {
+                        var ancho = 100.0 * usuario.TareasAbiertas / maxCarga;
+                        <div class="app-barra-fila" title="@usuario.Usuario: @usuario.TareasAbiertas @(usuario.TareasAbiertas == 1 ? "tarea abierta" : "tareas abiertas")">
+                            <dt>@usuario.Usuario</dt>
+                            <dd>
+                                <span class="app-barra" style="width: @ancho.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                                <span class="app-barra-valor">@usuario.TareasAbiertas</span>
+                            </dd>
+                        </div>
+                    }
+                </dl>
+            </section>
+        </div>
+    }
 </div>

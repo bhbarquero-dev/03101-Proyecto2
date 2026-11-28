@@ -344,6 +344,84 @@ h1, h2, h3, .h1, .h2, .h3 {
   white-space: nowrap;
 }
 
+/* Dashboard: indicadores principales */
+.app-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.app-indicador-titulo {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--app-texto-suave);
+}
+
+.app-indicador-valor {
+  font-size: 2.25rem;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-indicador-detalle {
+  font-size: 0.82rem;
+  color: var(--app-texto-suave);
+}
+
+/* Dashboard: barras horizontales de una sola serie */
+.app-barras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.app-barra-fila {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-barra-fila dt {
+  font-weight: 500;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-barra-fila dd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.app-barra {
+  display: block;
+  height: 0.75rem;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--app-primario);
+}
+
+.app-barra-valor {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-texto);
+}
+
+.app-lista-avance li + li {
+  margin-top: 1rem;
+}
+
+.app-lista-avance .app-avance {
+  min-width: 0;
+}
+
 /* Lista de datos de un detalle */
 .app-datos dt {
   font-size: 0.8rem;
