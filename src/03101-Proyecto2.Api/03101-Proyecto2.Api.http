@@ -134,5 +134,64 @@ Authorization: Bearer {{Token}}
 GET {{ApiHost}}/api/indicadores
 Authorization: Bearer {{Token}}
 
+### Listar usuarios (solo Administrador; con un token de Usuario responde 403, CA-03.4)
+GET {{ApiHost}}/api/usuarios
+Authorization: Bearer {{Token}}
+
+### Crear un usuario (201, CA-03.1). Roles: 1 Administrador, 2 Usuario.
+# @name nuevoUsuario
+POST {{ApiHost}}/api/usuarios
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "nombre": "Usuario desde el archivo .http",
+  "email": "prueba.http@gestionproyectos.test",
+  "contrasena": "Prueba#2026",
+  "idRol": 2
+}
+
+###
+@IdUsuario = {{nuevoUsuario.response.body.$.id}}
+
+### Correo repetido, contraseña corta y rol inexistente (400, CA-03.2)
+POST {{ApiHost}}/api/usuarios
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "nombre": "Datos inválidos",
+  "email": "ana.mora@gestionproyectos.test",
+  "contrasena": "corta",
+  "idRol": 9
+}
+
+### Actualizar un usuario sin cambiar su contraseña (200)
+PUT {{ApiHost}}/api/usuarios/{{IdUsuario}}
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "nombre": "Usuario editado desde el archivo .http",
+  "email": "prueba.http@gestionproyectos.test",
+  "idRol": 2
+}
+
+### Desactivar un usuario (204, CA-03.3)
+DELETE {{ApiHost}}/api/usuarios/{{IdUsuario}}
+Authorization: Bearer {{Token}}
+
+### Reactivar un usuario (200)
+PUT {{ApiHost}}/api/usuarios/{{IdUsuario}}
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "nombre": "Usuario editado desde el archivo .http",
+  "email": "prueba.http@gestionproyectos.test",
+  "idRol": 2,
+  "activo": true
+}
+
 ### Sin token (401, CA-07.4)
 GET {{ApiHost}}/api/proyectos

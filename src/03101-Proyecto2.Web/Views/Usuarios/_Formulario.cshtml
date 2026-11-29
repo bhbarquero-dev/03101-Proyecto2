@@ -1,0 +1,61 @@
+@model UsuarioFormViewModel
+@{
+    var esNuevo = Model.Id is null;
+    var esUsted = !esNuevo && Model.Id == UsuariosController.IdSesion(User);
+}
+
+<form asp-action="@(esNuevo ? "Crear" : "Editar")" asp-route-id="@Model.Id" method="post" novalidate class="app-card p-4 app-formulario">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" maxlength="100" autocomplete="off" autofocus />
+        <span asp-validation-for="Nombre" class="text-danger small"></span>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-sm-7">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" class="form-control" maxlength="256" autocomplete="off" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+            <div class="form-text">Es el dato con el que la persona inicia sesión.</div>
+        </div>
+        <div class="col-sm-5">
+            <label asp-for="IdRol" class="form-label"></label>
+            <select asp-for="IdRol" asp-items="Model.Roles" class="form-select">
+                <option value="">Seleccione…</option>
+            </select>
+            <span asp-validation-for="IdRol" class="text-danger small"></span>
+            @if (esUsted)
+            {
+                <div class="form-text">No puede quitarse su propio rol de Administrador.</div>
+            }
+        </div>
+    </div>
+
+    <fieldset class="mb-4">
+        <legend class="form-label fs-6 mb-1">@(esNuevo ? "Contraseña" : "Cambiar contraseña")</legend>
+        <p class="form-text mt-0 mb-2">
+            @(esNuevo
+                ? "Al menos 8 caracteres. Se guarda cifrada con un hash; nadie puede consultarla después."
+                : "Déjela en blanco para conservar la actual. Si la cambia, debe tener al menos 8 caracteres.")
+        </p>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label asp-for="Contrasena" class="form-label">@(esNuevo ? "Contraseña" : "Nueva contraseña")</label>
+                <input asp-for="Contrasena" class="form-control" maxlength="100" autocomplete="new-password" />
+                <span asp-validation-for="Contrasena" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="ConfirmarContrasena" class="form-label"></label>
+                <input asp-for="ConfirmarContrasena" class="form-control" maxlength="100" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmarContrasena" class="text-danger small"></span>
+            </div>
+        </div>
+    </fieldset>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

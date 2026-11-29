@@ -48,6 +48,8 @@ builder.Services.AddHttpClient<TareasApiClient>(client => client.BaseAddress = a
     .AddHttpMessageHandler<TokenBearerHandler>();
 builder.Services.AddHttpClient<IndicadoresApiClient>(client => client.BaseAddress = apiBaseUrl)
     .AddHttpMessageHandler<TokenBearerHandler>();
+builder.Services.AddHttpClient<UsuariosApiClient>(client => client.BaseAddress = apiBaseUrl)
+    .AddHttpMessageHandler<TokenBearerHandler>();
 
 // ErroresApiFilter traduce las respuestas 401 y 403 de la API y sus fallas de conexión.
 builder.Services.AddControllersWithViews(options => options.Filters.Add<ErroresApiFilter>());

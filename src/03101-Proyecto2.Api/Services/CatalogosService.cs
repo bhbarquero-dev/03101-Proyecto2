@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace _03101_Proyecto2.Api.Services;
 
-/// <summary>Valores de las listas desplegables: estados, prioridades y usuarios activos.</summary>
+/// <summary>Valores de las listas desplegables: estados, prioridades, usuarios activos y roles.</summary>
 public sealed class CatalogosService(GestionProyectosContext db)
 {
     public async Task<CatalogosResponse> ObtenerAsync(CancellationToken ct)
@@ -26,6 +26,11 @@ public sealed class CatalogosService(GestionProyectosContext db)
             .Select(u => new ItemCatalogo(u.Id, u.Nombre))
             .ToListAsync(ct);
 
+        var roles = await db.Roles.AsNoTracking()
+            .OrderBy(r => r.Id)
+            .Select(r => new ItemCatalogo(r.Id, r.Nombre))
+            .ToListAsync(ct);
+
         List<ItemCatalogo> EstadosDe(string entidad) => estados
             .Where(e => e.EntidadAplicacion == entidad)
             .Select(e => new ItemCatalogo(e.Id, e.Nombre))
@@ -35,6 +40,7 @@ public sealed class CatalogosService(GestionProyectosContext db)
             EstadosDe(Estado.Entidades.Proyecto),
             EstadosDe(Estado.Entidades.Tarea),
             prioridades,
-            usuarios);
+            usuarios,
+            roles);
     }
 }

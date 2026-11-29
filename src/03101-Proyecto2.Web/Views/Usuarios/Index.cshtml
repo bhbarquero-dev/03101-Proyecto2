@@ -1,0 +1,55 @@
+@model IReadOnlyList<UsuarioDto>
+@{
+    ViewData["Title"] = "Usuarios";
+    var activos = Model.Count(u => u.Activo);
+    var idSesion = UsuariosController.IdSesion(User);
+}
+
+<div class="app-encabezado d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+        <h1 class="h3 mb-1">Usuarios</h1>
+        <p>@activos @(activos == 1 ? "activo" : "activos") de @Model.Count · Un usuario inactivo no inicia sesión, pero conserva su historial.</p>
+    </div>
+    <a asp-action="Crear" class="btn btn-primary">Nuevo usuario</a>
+</div>
+
+<div class="app-card">
+    <div class="table-responsive">
+        <table class="table app-tabla mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Usuario</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Proyectos activos a cargo</th>
+                    <th scope="col">Tareas abiertas</th>
+                    <th scope="col">Registro</th>
+                    <th scope="col">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var usuario in Model)
+                {
+                    <tr class="@(usuario.Activo ? null : "app-fila-cancelada")">
+                        <td>
+                            <a asp-action="Editar" asp-route-id="@usuario.Id" class="app-tabla-enlace">@usuario.Nombre</a>
+                            @if (usuario.Id == idSesion)
+                            {
+                                <span class="badge rounded-pill text-bg-light border ms-1">Usted</span>
+                            }
+                            <div class="small text-body-secondary">@usuario.Email</div>
+                        </td>
+                        <td>@usuario.Rol</td>
+                        <td class="app-numero">@usuario.ProyectosResponsable</td>
+                        <td class="app-numero">@usuario.TareasAbiertas</td>
+                        <td class="text-nowrap">@usuario.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="app-estado @(usuario.Activo ? "app-estado-activo" : "app-estado-cerrado")">
+                                @(usuario.Activo ? "Activo" : "Inactivo")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

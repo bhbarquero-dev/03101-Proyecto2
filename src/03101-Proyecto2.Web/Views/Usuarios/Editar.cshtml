@@ -1,0 +1,77 @@
+@model UsuarioFormViewModel
+@{
+    var usuario = Model.Actual!;
+    ViewData["Title"] = "Editar usuario";
+    var esUsted = usuario.Id == UsuariosController.IdSesion(User);
+}
+
+<nav aria-label="Ruta de navegación">
+    <ol class="breadcrumb small mb-2">
+        <li class="breadcrumb-item"><a asp-action="Index">Usuarios</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@usuario.Nombre</li>
+    </ol>
+</nav>
+
+<div class="app-encabezado d-flex flex-wrap align-items-start justify-content-between gap-3">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="h3 mb-0">@usuario.Nombre</h1>
+            <span class="app-estado @(usuario.Activo ? "app-estado-activo" : "app-estado-cerrado")">
+                @(usuario.Activo ? "Activo" : "Inactivo")
+            </span>
+        </div>
+        <p>
+            Registrado el @usuario.FechaRegistro.ToLocalTime().ToString("dd/MM/yyyy")
+            · @usuario.ProyectosResponsable @(usuario.ProyectosResponsable == 1 ? "proyecto activo" : "proyectos activos") a cargo
+            · @usuario.TareasAbiertas @(usuario.TareasAbiertas == 1 ? "tarea abierta" : "tareas abiertas")
+        </p>
+    </div>
+    @if (!usuario.Activo)
+    {
+        <form asp-action="Reactivar" asp-route-id="@usuario.Id" method="post">
+            <button type="submit" class="btn btn-outline-primary">Reactivar usuario</button>
+        </form>
+    }
+    else if (!esUsted)
+    {
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmarDesactivar">
+            Desactivar usuario
+        </button>
+    }
+</div>
+
+<partial name="_Formulario" model="Model" />
+
+@if (usuario.Activo && !esUsted)
+{
+    <div class="modal fade" id="confirmarDesactivar" tabindex="-1" aria-labelledby="confirmarDesactivarTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form asp-action="Desactivar" asp-route-id="@usuario.Id" method="post" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="confirmarDesactivarTitulo">¿Desactivar el usuario?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancelar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>«@usuario.Nombre» ya no podrá iniciar sesión ni se le podrán asignar proyectos o tareas.
+                    Su historial se conserva y la cuenta se puede reactivar después.</p>
+                    @if (usuario.ProyectosResponsable > 0 || usuario.TareasAbiertas > 0)
+                    {
+                        <p class="mb-0 text-body-secondary small">
+                            Todavía tiene @usuario.ProyectosResponsable @(usuario.ProyectosResponsable == 1 ? "proyecto activo" : "proyectos activos") a cargo
+                            y @usuario.TareasAbiertas @(usuario.TareasAbiertas == 1 ? "tarea abierta" : "tareas abiertas").
+                            Conviene reasignarlos.
+                        </p>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Desactivar usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

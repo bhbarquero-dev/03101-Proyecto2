@@ -313,6 +313,10 @@ h1, h2, h3, .h1, .h2, .h3 {
   text-decoration: line-through;
 }
 
+.app-numero {
+  font-variant-numeric: tabular-nums;
+}
+
 .app-texto-corto {
   max-width: 32rem;
   overflow: hidden;
